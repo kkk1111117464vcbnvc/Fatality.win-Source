@@ -1,0 +1,90 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Install DirectX 9 SDK
+        shell: pwsh
+        run: |
+          nuget install Microsoft.DXSDK.D3DX -Version 9.29.952.8 `
+            -OutputDirectory "$env:RUNNER_TEMP\nuget" -NonInteractive
+
+          $dxSdkRoot = "$env:RUNNER_TEMP\nuget\Microsoft.DXSDK.D3DX.9.29.952.8\build\native"
+          if (-not (Test-Path "$dxSdkRoot\Include\d3dx9.h") -or
+              -not (Test-Path "$dxSdkRoot\Lib\x86\d3dx9.lib")) {
+            throw "NuGet package did not contain the expected DirectX 9 x86 headers and libraries."
+          }
+          "DXSDK_DIR=$dxSdkRoot" >> $env:GITHUB_ENV
+
+      - name: Install LibreSSL
+        shell: pwsh
+        run: |
+          vcpkg install libressl:x86-windows-static
+
+          $installedRoot = "$env:VCPKG_INSTALLATION_ROOT\installed\x86-windows-static"
+          $libresslRoot = "$env:RUNNER_TEMP\libressl"
+          $includeDir = "$libresslRoot\Include"
+          $libraryDir = "$libresslRoot\Lib\Release"
+          New-Item -ItemType Directory -Force $includeDir, $libraryDir | Out-Null
+          Copy-Item "$installedRoot\include\*" $includeDir -Recurse -Force
+
+          $libraries = @{
+            "crypto.lib" = "crypto-46.lib"
+            "ssl.lib" = "ssl-48.lib"
+            "tls.lib" = "tls-20.lib"
+          }
+          foreach ($library in $libraries.GetEnumerator()) {
+            $source = "$installedRoot\lib\$($library.Key)"
+            if (-not (Test-Path $source)) {
+              throw "LibreSSL library not found: $source"
+            }
+            Copy-Item $source "$libraryDir\$($library.Value)"
+          }
+          "LIBRESSL_DIR=$libresslRoot" >> $env:GITHUB_ENV
+
+      - name: Select installed Windows SDK
+        shell: pwsh
+        run: |
+          $sdkLibPath = "${env:ProgramFiles(x86)}\Windows Kits\10\Lib"
+          $sdk = Get-ChildItem $sdkLibPath -Directory |
+            Where-Object { $_.Name -match '^\d+\.\d+\.\d+\.\d+$' } |
+            Sort-Object { [version]$_.Name } -Descending |
+            Select-Object -First 1
+
+          if (-not $sdk) {
+            throw "No installed Windows 10 SDK was found under $sdkLibPath."
+          }
+          "WINDOWS_SDK_VERSION=$($sdk.Name)" >> $env:GITHUB_ENV
+
+      - name: Build Release x86
+        run: >-
+          msbuild internal_hvh.sln
+          /m
+          /p:Configuration=Release
+          /p:Platform=x86
+          /p:PlatformToolset=ClangCL
+          /p:WindowsTargetPlatformVersion=$env:WINDOWS_SDK_VERSION
+
+      - name: Upload DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: internal_hvh-release-x86
+          path: '**/Release/*.dll'
+          if-no-files-found: error
