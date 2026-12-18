@@ -714,7 +714,7 @@ public:
 
 	void SafeRelease() { if ( BaseClass::m_pObject ) BaseClass::m_pObject->Release(); BaseClass::m_pObject = 0; }
 	void AssignAddRef( T* pFrom ) { if ( pFrom ) pFrom->destruct( false ); SafeRelease(); BaseClass::m_pObject = pFrom; }
-	void AddRefAssignTo( T*& pTo ) { if ( BaseClass::m_pObject ) BaseClass::m_pObject->destruct( false ); ::SafeRelease( pTo ); pTo = BaseClass::m_pObject; }
+	void AddRefAssignTo( T*& pTo ) { if ( pTo ) pTo->Release(); pTo = BaseClass::m_pObject; if ( pTo ) pTo->AddRef(); }
 };
 
 class CMatRenderContextPtr : public CRefPtr<IMatRenderContext>
