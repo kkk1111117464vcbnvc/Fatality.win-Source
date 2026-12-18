@@ -786,7 +786,7 @@ int api_def::utils::print_console( lua_State* l )
 	if ( s.get_stack_top() == 2 )
 		col = lua::extract_color( s, 2 );
 
-	interfaces::cvar()->ConsoleColorPrintf( Color( col ), s.get_string( 1 ) );
+	interfaces::cvar()->ConsoleColorPrintf( Color( col.r(), col.g(), col.b(), col.a() ), s.get_string( 1 ) );
 	return 0;
 }
 
