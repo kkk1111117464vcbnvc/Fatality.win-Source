@@ -84,6 +84,19 @@ jobs:
           }
           "WINDOWS_SDK_VERSION=$($sdk.Name)" >> $env:GITHUB_ENV
 
+      - name: Build LuaJIT x64
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsRoot = & $vswhere -latest -products "*" -property installationPath
+          $devShell = "$vsRoot\Common7\Tools\VsDevCmd.bat"
+          $luaDir = Resolve-Path "internal_hvh\lua_new\compile\src"
+          $command = "`"$devShell`" -arch=x64 -host_arch=x64 && cd /d `"$luaDir`" && call msvcbuild.bat gc64 static"
+          cmd.exe /d /c $command
+          if ($LASTEXITCODE -ne 0) {
+            throw "LuaJIT x64 build failed"
+          }
+
       - name: Build Release x64
         run: >-
           msbuild internal_hvh.sln
