@@ -31,6 +31,7 @@ namespace dx_adapter
 			auto rval = false;
 			auto pad = data;
 
+#ifndef _WIN64
 			__asm
 			{
 				mov edx, s
@@ -46,6 +47,7 @@ namespace dx_adapter
 				add esp, 0x14
 				mov rval, al
 			}
+#endif
 
 			return rval;
 		}

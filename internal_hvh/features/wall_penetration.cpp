@@ -178,6 +178,7 @@ bool penetration::trace_to_studio_csgo_hitgroups_priority( Ray_t* ray, CStudioHd
 	const auto function = make_offset( "client.dll", sig_trace_to_studio_csgo_hitgroups_priority );
 	auto rval = true;
 
+#ifndef _WIN64
 	__asm
 	{
 		mov edx, ray
@@ -193,6 +194,17 @@ bool penetration::trace_to_studio_csgo_hitgroups_priority( Ray_t* ray, CStudioHd
 		add esp, 0x1C
 		mov rval, al
 	}
+#else
+	(void)function;
+	(void)ray;
+	(void)pStudioHdr;
+	(void)set;
+	(void)scan_matrix;
+	(void)fContentsMask;
+	(void)vecOrigin;
+	(void)flScale;
+	(void)trace;
+#endif
 
 	return rval;
 }

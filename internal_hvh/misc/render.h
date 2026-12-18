@@ -249,6 +249,7 @@ namespace render
 			auto rval = false;
 			auto thisptr = this;
 
+#ifndef _WIN64
 			__asm
 			{
 				mov edx, file_size
@@ -264,6 +265,7 @@ namespace render
 				add esp, 0x14
 				mov rval, al
 			}
+#endif
 
 			return rval;
 		}
