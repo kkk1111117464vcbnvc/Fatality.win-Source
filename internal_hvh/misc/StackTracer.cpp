@@ -32,7 +32,11 @@ StackTracer::StackTracer( void )
 {
 	// Get machine type
 	m_dwMachineType = 0;
+#ifdef _WIN64
+	m_dwMachineType = IMAGE_FILE_MACHINE_AMD64;
+#else
 	m_dwMachineType = IMAGE_FILE_MACHINE_I386;
+#endif
 
 	// Exception code description
 	m_mapCodeDesc.insert( CODE_DESCR( EXCEPTION_ACCESS_VIOLATION ) );
@@ -140,11 +144,21 @@ LONG __stdcall StackTracer::HandleException( LPEXCEPTION_POINTERS e )
 void StackTracer::TraceCallStack( CONTEXT* pContext )
 {
 	// Initialize stack frame
+#ifdef _WIN64
+	STACKFRAME64 sf;
+#else
 	STACKFRAME sf;
-	memset( &sf, 0, sizeof( STACKFRAME ) );
+#endif
+	memset( &sf, 0, sizeof( sf ) );
+#ifdef _WIN64
+	sf.AddrPC.Offset = pContext->Rip;
+	sf.AddrStack.Offset = pContext->Rsp;
+	sf.AddrFrame.Offset = pContext->Rbp;
+#else
 	sf.AddrPC.Offset = pContext->Eip;
 	sf.AddrStack.Offset = pContext->Esp;
 	sf.AddrFrame.Offset = pContext->Ebp;
+#endif
 	sf.AddrPC.Mode = AddrModeFlat;
 	sf.AddrStack.Mode = AddrModeFlat;
 	sf.AddrFrame.Mode = AddrModeFlat;
