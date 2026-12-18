@@ -23,15 +23,14 @@ jobs:
       - name: Install DirectX 9 SDK
         shell: pwsh
         run: |
-          nuget install Microsoft.DXSDK.D3DX -Version 9.29.952.8 `
-            -OutputDirectory "$env:RUNNER_TEMP\nuget" -NonInteractive
+          nuget install Microsoft.DXSDK.D3DX -Version 9.29.952.8 -OutputDirectory "$env:RUNNER_TEMP\nuget" -NonInteractive
+          $pkgRoot = "$env:RUNNER_TEMP\nuget\Microsoft.DXSDK.D3DX.9.29.952.8\build\native"
+          $dxSdkRoot = "$env:RUNNER_TEMP\dxsdk"
+          New-Item -ItemType Directory -Force "$dxSdkRoot\Include", "$dxSdkRoot\Lib\x86" | Out-Null
+          Copy-Item "$pkgRoot\include\*" "$dxSdkRoot\Include" -Recurse -Force
+          Copy-Item "$pkgRoot\release\lib\x86\*" "$dxSdkRoot\Lib\x86" -Recurse -Force
+          "DXSDK_DIR=$dxSdkRoot\" >> $env:GITHUB_ENV
 
-          $dxSdkRoot = "$env:RUNNER_TEMP\nuget\Microsoft.DXSDK.D3DX.9.29.952.8\build\native"
-          if (-not (Test-Path "$dxSdkRoot\Include\d3dx9.h") -or
-              -not (Test-Path "$dxSdkRoot\Lib\x86\d3dx9.lib")) {
-            throw "NuGet package did not contain the expected DirectX 9 x86 headers and libraries."
-          }
-          "DXSDK_DIR=$dxSdkRoot" >> $env:GITHUB_ENV
 
       - name: Install LibreSSL
         shell: pwsh
