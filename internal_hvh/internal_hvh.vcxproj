@@ -80,9 +80,9 @@
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
-    <ConfigurationType>Application</ConfigurationType>
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>Intel C++ Compiler 18.0</PlatformToolset>
+    <PlatformToolset>ClangCL</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
@@ -172,6 +172,11 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
+    <IncludePath>$(ProjectDir)\lua_new\compile\src;$(ProjectDir)\lua_new;$(DXSDK_DIR)\Include;$(ProjectDir)\misc\renderer\include;$(ProjectDir)\misc\networking\include;$(LIBRESSL_DIR)\Include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(LIBRESSL_DIR)\Lib\Release;$(ProjectDir)\lua_new\compile\src;$(ProjectDir)\misc;$(DXSDK_DIR)\Lib\x64;$(LibraryPath)</LibraryPath>
+    <TargetName>fatality</TargetName>
+    <GenerateManifest>false</GenerateManifest>
+    <EmbedManifest>false</EmbedManifest>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseSymbols|x64'">
     <LinkIncremental>false</LinkIncremental>
@@ -353,8 +358,23 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
+      <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING;_HAS_STATIC_RTTI=0;_WIN64;NDEBUG;RELEASE;EVO_USE_DX9;NO_NETOFFSETS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>-Wno-logical-op-parentheses -Wno-microsoft-cast -Wno-narrowing -Wno-return-type -Wno-bitwise-op-parentheses -Wno-unused-function -Wno-microsoft-enum-forward-reference -Wno-overloaded-virtual -Wno-reorder -Wno-misleading-indentation -Wno-unused-private-field /Zc:threadSafeInit /Oy- -Xclang -fno-rtti -Xclang -fno-rtti-data -flto %(AdditionalOptions)</AdditionalOptions>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <SDLCheck>false</SDLCheck>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <ObjectFileName>$(IntDir)/%(RelativeDir)/</ObjectFileName>
     </ClCompile>
     <Link>
+      <AdditionalDependencies>Wininet.lib;ntdll.lib;Ws2_32.lib;crypt32.lib;crypto-46.lib;ssl-48.lib;tls-20.lib;Bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+      <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+      <OptimizeReferences>true</OptimizeReferences>
+      <StackReserveSize>16777216</StackReserveSize>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseSymbols|x64'">

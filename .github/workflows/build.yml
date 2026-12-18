@@ -12,6 +12,18 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86
+            platform: x86
+            triplet: x86-windows-static
+            dxlib: x86
+          - arch: x64
+            platform: x64
+            triplet: x64-windows-static
+            dxlib: x64
 
     steps:
       - name: Check out repository
@@ -28,9 +40,9 @@ jobs:
             C:\vcpkg\downloads
             C:\vcpkg\buildtrees
             C:\vcpkg\packages
-          key: vcpkg-${{ runner.os }}-libressl-x86-windows-static-v1
+          key: vcpkg-${{ runner.os }}-libressl-${{ matrix.triplet }}-v1
           restore-keys: |
-            vcpkg-${{ runner.os }}-libressl-x86-windows-static-
+            vcpkg-${{ runner.os }}-libressl-${{ matrix.triplet }}-
 
       - name: Install DirectX 9 SDK
         shell: pwsh
@@ -38,35 +50,35 @@ jobs:
           nuget install Microsoft.DXSDK.D3DX -Version 9.29.952.8 -OutputDirectory "$env:RUNNER_TEMP\nuget" -NonInteractive
           $pkgRoot = "$env:RUNNER_TEMP\nuget\Microsoft.DXSDK.D3DX.9.29.952.8\build\native"
           $dxSdkRoot = "$env:RUNNER_TEMP\dxsdk"
-          New-Item -ItemType Directory -Force "$dxSdkRoot\Include", "$dxSdkRoot\Lib\x86" | Out-Null
+          New-Item -ItemType Directory -Force "$dxSdkRoot\Include", "$dxSdkRoot\Lib\${{ matrix.dxlib }}" | Out-Null
           Copy-Item "$pkgRoot\include\*" "$dxSdkRoot\Include" -Recurse -Force
-          Copy-Item "$pkgRoot\release\lib\x86\*" "$dxSdkRoot\Lib\x86" -Recurse -Force
+          Copy-Item "$pkgRoot\release\lib\${{ matrix.dxlib }}\*" "$dxSdkRoot\Lib\${{ matrix.dxlib }}" -Recurse -Force
           "DXSDK_DIR=$dxSdkRoot\" >> $env:GITHUB_ENV
 
 
       - name: Install LibreSSL
         shell: pwsh
         run: |
-          vcpkg install libressl:x86-windows-static
+          vcpkg install libressl:${{ matrix.triplet }}
 
-          $installedRoot = "$env:VCPKG_INSTALLATION_ROOT\installed\x86-windows-static"
+          $installedRoot = "$env:VCPKG_INSTALLATION_ROOT\installed\${{ matrix.triplet }}"
           $libresslRoot = "$env:RUNNER_TEMP\libressl"
           $includeDir = "$libresslRoot\Include"
           $libraryDir = "$libresslRoot\Lib\Release"
           New-Item -ItemType Directory -Force $includeDir, $libraryDir | Out-Null
           Copy-Item "$installedRoot\include\*" $includeDir -Recurse -Force
 
-          $libraries = @{
-            "crypto.lib" = "crypto-46.lib"
-            "ssl.lib" = "ssl-48.lib"
-            "tls.lib" = "tls-20.lib"
+          $libraryNames = @{
+            "crypto" = "crypto-46.lib"
+            "ssl" = "ssl-48.lib"
+            "tls" = "tls-20.lib"
           }
-          foreach ($library in $libraries.GetEnumerator()) {
-            $source = "$installedRoot\lib\$($library.Key)"
-            if (-not (Test-Path $source)) {
-              throw "LibreSSL library not found: $source"
+          foreach ($libraryName in $libraryNames.GetEnumerator()) {
+            $source = Get-ChildItem "$installedRoot\lib\$($libraryName.Key)*.lib" | Select-Object -First 1
+            if (-not $source) {
+              throw "LibreSSL library not found: $($libraryName.Key)"
             }
-            Copy-Item $source "$libraryDir\$($library.Value)"
+            Copy-Item $source.FullName "$libraryDir\$($libraryName.Value)"
           }
           "LIBRESSL_DIR=$libresslRoot" >> $env:GITHUB_ENV
 
@@ -84,18 +96,18 @@ jobs:
           }
           "WINDOWS_SDK_VERSION=$($sdk.Name)" >> $env:GITHUB_ENV
 
-      - name: Build Release x86
+      - name: Build Release ${{ matrix.arch }}
         run: >-
           msbuild internal_hvh.sln
           /m
           /p:Configuration=Release
-          /p:Platform=x86
+          /p:Platform=${{ matrix.platform }}
           /p:PlatformToolset=ClangCL
           /p:WindowsTargetPlatformVersion=$env:WINDOWS_SDK_VERSION
 
-      - name: Upload DLL
+      - name: Upload DLL ${{ matrix.arch }}
         uses: actions/upload-artifact@v4
         with:
-          name: internal_hvh-release-x86
+          name: internal_hvh-release-${{ matrix.arch }}
           path: '**/Release/*.dll'
           if-no-files-found: error
