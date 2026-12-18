@@ -514,14 +514,22 @@ namespace memory
 	inline void protect_mem( void* addr, const uint32_t len, const DWORD new_protect, DWORD& old_protect )
 	{
 		auto target = addr;
+#ifdef _WIN64
+		SIZE_T target_len = len;
+#else
 		auto target_len = static_cast< DWORD >( len );
+#endif
 		syscall( NtProtectVirtualMemory )( current_process, &target, &target_len, new_protect, &old_protect );
 		sysunlock();
 	}
 
 	inline void* alloc_mem( const uint32_t len )
 	{
+#ifdef _WIN64
+		SIZE_T target_len = len;
+#else
 		auto target_len = len;
+#endif
 		void* ret = nullptr;
 		import( "ntdll.dll", NtAllocateVirtualMemory )( current_process, &ret, nullptr, &target_len, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE );
 		return ret;

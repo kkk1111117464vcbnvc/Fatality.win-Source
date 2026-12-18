@@ -103,7 +103,7 @@ void listbox::run_render( vec2& pos )
 	auto base_position = vec2( floorf( m_pos.x + 8 ), ( m_flags & listbox_style::flags::search_bar ) ? m_pos.y + m_string_size.y : m_pos.y );
 	auto counter = 0;
 	auto rendered_items = 0;
-	const auto items_to_display = std::max( 1u, m_items_to_display == -1 ? m_display_items->size() : m_items_to_display );
+	const auto items_to_display = std::max<size_t>( 1u, m_items_to_display == -1 ? m_display_items->size() : static_cast<size_t>( m_items_to_display ) );
 	for ( const auto& item : *m_display_items )
 	{
 		if ( counter++ < m_scroll_amount )
@@ -167,7 +167,7 @@ void listbox::run_input()
 {
 	calc_string_size();
 
-	const auto items_to_display = std::max( 1u, m_items_to_display == -1 ? m_display_items->size() : m_items_to_display );
+	const auto items_to_display = std::max<size_t>( 1u, m_items_to_display == -1 ? m_display_items->size() : static_cast<size_t>( m_items_to_display ) );
 	const auto total_items = ( m_flags & listbox_style::flags::search_bar ) ? items_to_display + 1 : items_to_display;
 	m_size = { m_parent->get_size().x - g_menu->get_style( e_menu_style::child_padding ).x * 2 - 1, total_items * m_string_size.y + 3 };
 
@@ -203,7 +203,7 @@ void listbox::handle_items() const
 
 	auto counter = 0;
 	auto handled_items = 0;
-	const auto items_to_display = std::max( 1u, m_items_to_display == -1 ? m_display_items->size() : m_items_to_display );
+	const auto items_to_display = std::max<size_t>( 1u, m_items_to_display == -1 ? m_display_items->size() : static_cast<size_t>( m_items_to_display ) );
 	for ( const auto& item : *m_display_items )
 	{
 		if ( counter++ < m_scroll_amount )
@@ -230,7 +230,7 @@ void listbox::render_scroll() const
 	/*
 	 * Check if we need to render scroll arrows
 	 */
-	const auto items_to_display = std::max( 1u, m_items_to_display == -1 ? m_display_items->size() : m_items_to_display );
+	const auto items_to_display = std::max<size_t>( 1u, m_items_to_display == -1 ? m_display_items->size() : static_cast<size_t>( m_items_to_display ) );
 	if ( m_display_items->size() <= items_to_display )
 		return;
 
@@ -282,7 +282,7 @@ void listbox::handle_scroll()
 	/*
 	 * Check if we need a scrollbar
 	 */
-	const auto items_to_display = std::max( 1u, m_items_to_display == -1 ? m_display_items->size() : m_items_to_display );
+	const auto items_to_display = std::max<size_t>( 1u, m_items_to_display == -1 ? m_display_items->size() : static_cast<size_t>( m_items_to_display ) );
 	if ( m_display_items->size() <= items_to_display )
 	{
 		m_scroll_amount = 0;

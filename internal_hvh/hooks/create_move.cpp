@@ -301,6 +301,11 @@ void __stdcall cl_create_move( int sequence_number, float input_sample_frametime
 #endif
 }
 
+#ifdef _WIN64
+void __stdcall hook::create_move( int, float, bool )
+{
+}
+#else
 __declspec( naked ) void __stdcall hook::create_move( int sequence_number, float input_sample_frametime, bool active )
 {
 	__asm
@@ -315,9 +320,14 @@ __declspec( naked ) void __stdcall hook::create_move( int sequence_number, float
 		ret 0x0C
 	}
 }
+#endif
 
 void original_cl_move( float accumulated_extra_sample, bool final_tick )
 {
+#ifdef _WIN64
+	(void)accumulated_extra_sample;
+	(void)final_tick;
+#else
 	auto orig_func = original( hook::cl_move_naked );
 
 	__asm
@@ -327,10 +337,16 @@ void original_cl_move( float accumulated_extra_sample, bool final_tick )
 		mov eax, [ orig_func ]
 		call eax
 	}
+#endif
 }
 
 uintptr_t client_state = 0;
 uintptr_t jumpto = 0;
+#ifdef _WIN64
+void rest_of_clmove()
+{
+}
+#else
 __declspec( naked ) void rest_of_clmove()
 {
 	__asm
@@ -346,6 +362,7 @@ __declspec( naked ) void rest_of_clmove()
 		jmp     eax
 	}
 }
+#endif
 
 void __stdcall cl_move( const float accumulated_extra_sample, const bool final_tick )
 {
@@ -434,6 +451,11 @@ void __stdcall cl_move( const float accumulated_extra_sample, const bool final_t
 
 }
 
+#ifdef _WIN64
+void hook::cl_move_naked()
+{
+}
+#else
 __declspec( naked ) void hook::cl_move_naked()
 {
 	__asm
@@ -449,6 +471,7 @@ __declspec( naked ) void hook::cl_move_naked()
 		ret
 	}
 }
+#endif
 
 void __stdcall hook::scale_mouse( int slot, float* mouse_x, float* mouse_y )
 {

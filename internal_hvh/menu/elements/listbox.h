@@ -60,7 +60,7 @@ public:
 	}
 	void adjust_scroll()
 	{
-		const auto items_to_display = std::max( 1u, m_items_to_display == -1 ? m_display_items->size() : m_items_to_display );
+		const auto items_to_display = std::max<size_t>( 1u, m_items_to_display == -1 ? m_display_items->size() : static_cast<size_t>( m_items_to_display ) );
 		if ( m_var->get<int>() < m_scroll_amount - 1 || m_var->get<int>() > m_scroll_amount + items_to_display - 1 )
 		{
 			m_scroll_amount = m_var->get<int>() - 4;

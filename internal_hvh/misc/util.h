@@ -152,6 +152,12 @@ namespace util
 	bool precache_model( std::string model_name_enc, bool enc = true );
 	void set_clientstate_table( bool set );
 
+#ifdef _WIN64
+	__forceinline uintptr_t* get_ebp()
+	{
+		return reinterpret_cast< uintptr_t* >( _AddressOfReturnAddress() );
+	}
+#else
 	__forceinline __declspec( naked ) uintptr_t* get_ebp()
 	{
 		__asm
@@ -160,6 +166,7 @@ namespace util
 			retn
 		}
 	}
+#endif
 
 	__forceinline uintptr_t traverse_stack( uintptr_t* ebp, uintptr_t addr )
 	{
