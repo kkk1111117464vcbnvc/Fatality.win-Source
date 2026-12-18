@@ -97,7 +97,7 @@ void combobox::run_render( vec2& pos )
 	/*
 	 * Just in case it gets opened
 	 */
-	const auto max_shown_items = std::min( m_items.size(), 20u );
+	const auto max_shown_items = std::min<size_t>( m_items.size(), 20u );
 	m_popup_pos = vec2( m_pos.x, pos.y + m_size.y + g_menu->get_style( e_menu_style::popup_padding ).y * 2 );
 	m_popup_size = vec2( m_size.x, g_menu->get_style( e_menu_style::popup_padding ).y * 2 + max_shown_items * m_string_size.y );
 	if ( m_name.empty() )
