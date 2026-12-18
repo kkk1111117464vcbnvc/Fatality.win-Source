@@ -28,6 +28,7 @@ namespace std
 #include <string>
 #include <vector>
 #include <array>
+#include <optional>
 #include <deque>
 #include <cmath>
 #include <ranges>

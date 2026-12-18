@@ -233,7 +233,7 @@
       <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>None</DebugInformationFormat>
       <PreprocessorDefinitions>_SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING;_HAS_STATIC_RTTI=0;_WIN32;NDEBUG;RELEASE;EVO_USE_DX9;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalOptions>-Wno-logical-op-parentheses -Wno-microsoft-cast -Wno-narrowing -Wno-return-type -Wno-bitwise-op-parentheses -Wno-unused-function -Wno-microsoft-enum-forward-reference -Wno-overloaded-virtual -Wno-reorder -Wno-misleading-indentation -Wno-unused-private-field /Zc:threadSafeInit /Oy- -Xclang -fno-rtti -Xclang -fno-rtti-data -flto %(AdditionalOptions)</AdditionalOptions>
       <ExceptionHandling>Sync</ExceptionHandling>
       <BufferSecurityCheck>false</BufferSecurityCheck>
