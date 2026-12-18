@@ -515,7 +515,7 @@ namespace memory
 	{
 		auto target = addr;
 #ifdef _WIN64
-		SIZE_T target_len = len;
+		ULONG target_len = len;
 #else
 		auto target_len = static_cast< DWORD >( len );
 #endif
