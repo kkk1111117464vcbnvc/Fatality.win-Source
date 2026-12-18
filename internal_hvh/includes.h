@@ -55,7 +55,7 @@ namespace std
 #define VIRTUALIZER_DOLPHIN_BLACK_START  {}
 #define VIRTUALIZER_DOLPHIN_BLACK_END  {}
 #else
-#include <VirtualizerSDK.h>
+#include "VirtualizerSDK.h"
 #endif
 
 template <typename T> __forceinline int signum( T val )

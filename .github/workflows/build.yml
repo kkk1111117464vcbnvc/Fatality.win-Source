@@ -20,6 +20,18 @@ jobs:
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v2
 
+      - name: Cache vcpkg LibreSSL
+        uses: actions/cache@v4
+        with:
+          path: |
+            C:\vcpkg\installed
+            C:\vcpkg\downloads
+            C:\vcpkg\buildtrees
+            C:\vcpkg\packages
+          key: vcpkg-${{ runner.os }}-libressl-x86-windows-static-v1
+          restore-keys: |
+            vcpkg-${{ runner.os }}-libressl-x86-windows-static-
+
       - name: Install DirectX 9 SDK
         shell: pwsh
         run: |
