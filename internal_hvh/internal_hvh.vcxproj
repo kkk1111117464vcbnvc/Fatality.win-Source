@@ -370,7 +370,7 @@
       <ObjectFileName>$(IntDir)/%(RelativeDir)/</ObjectFileName>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>Wininet.lib;luajit.lib;lua51.lib;ntdll.lib;Ws2_32.lib;crypt32.lib;crypto-46.lib;ssl-48.lib;tls-20.lib;Bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Wininet.lib;luajit.lib;lua51.lib;ntdll.lib;Ws2_32.lib;crypt32.lib;crypto-46.lib;ssl-48.lib;tls-20.lib;minhook.lib;Bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
       <OptimizeReferences>true</OptimizeReferences>

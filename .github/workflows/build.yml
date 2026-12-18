@@ -48,6 +48,7 @@ jobs:
         shell: pwsh
         run: |
           vcpkg install libressl:x64-windows-static
+          vcpkg install minhook:x64-windows-static
 
           $installedRoot = "$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows-static"
           $libresslRoot = "$env:RUNNER_TEMP\libressl"
@@ -68,6 +69,11 @@ jobs:
             }
             Copy-Item $source.FullName "$libraryDir\$($libraryName.Value)"
           }
+          $minHook = Get-ChildItem "$installedRoot\lib\*minhook*.lib" | Select-Object -First 1
+          if (-not $minHook) {
+            throw "MinHook library not found under $installedRoot\lib"
+          }
+          Copy-Item $minHook.FullName "$libraryDir\minhook.lib"
           "LIBRESSL_DIR=$libresslRoot" >> $env:GITHUB_ENV
 
       - name: Select installed Windows SDK
